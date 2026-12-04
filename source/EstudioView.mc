@@ -54,7 +54,7 @@ class EstudioView extends Ui.View {
         }, method(:onReceive));
     }
 
-    function onReceive(code, data) {
+    function onReceive(code as Lang.Number, data) as Void {
         _loading = false;
         if (code == 200 && data instanceof Lang.Dictionary && data["content"] != null) {
             _raw = decode(data["content"]);
@@ -83,13 +83,17 @@ class EstudioView extends Ui.View {
                 rest = rest.substring(nl + 1, rest.length());
             }
             if (chunk.length() > 0) {
-                bytes = bytes.addAll(StringUtil.convertEncodedString(chunk, {
+                var part = StringUtil.convertEncodedString(chunk, {
                     :fromRepresentation => StringUtil.REPRESENTATION_STRING_BASE64,
                     :toRepresentation => StringUtil.REPRESENTATION_BYTE_ARRAY
-                }));
+                }) as Lang.ByteArray;
+                bytes = bytes.addAll(part);
             }
         }
-        return StringUtil.utf8ArrayToString(bytes);
+        return StringUtil.convertEncodedString(bytes, {
+            :fromRepresentation => StringUtil.REPRESENTATION_BYTE_ARRAY,
+            :toRepresentation => StringUtil.REPRESENTATION_STRING_PLAIN_TEXT
+        });
     }
 
     hidden function errorText(code) {
