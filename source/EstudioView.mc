@@ -54,7 +54,7 @@ class EstudioView extends Ui.View {
         }, method(:onReceive));
     }
 
-    function onReceive(code as Lang.Number, data) as Void {
+    function onReceive(code as Lang.Number, data as Null or Lang.ByteArray or Lang.Dictionary or Lang.String or Toybox.PersistedContent.Iterator) as Void {
         _loading = false;
         if (code == 200 && data instanceof Lang.Dictionary && data["content"] != null) {
             _raw = decode(data["content"]);
