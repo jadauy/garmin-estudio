@@ -1,9 +1,66 @@
-# Funciona
-Si lees esto en el reloj, la app ya descarga bien el archivo.
+# Certamen 3 - P1 Funcion computable
+Entrada en la cinta: x#y. Las letras a y b se marcan como A y B.
 
-# Botones
-DOWN: pantalla siguiente.
-UP: pantalla anterior.
-START: recargar.
-Mantener UP: cambiar tamano de letra.
-BACK: salir.
+Fase 1, comparar largos:
+1. Ir al extremo izquierdo y buscar el primer simbolo de x sin marcar.
+2. Si existe, marcarlo, pasar # y marcar el primer simbolo de y sin marcar. Si no queda ninguno en y, ir a SALIDA N. Si se marco, volver al paso 1.
+3. Si no queda ninguno en x, revisar y. Si queda alguno sin marcar en y, ir a SALIDA N. Si no, ir a la fase 2.
+
+SALIDA N: borrar toda la cinta, escribir N y detenerse.
+
+Fase 2, intercalar:
+4. Desmarcar todo y escribir $ al final de y.
+5. Tomar el primer simbolo s de x sin marcar, marcarlo, guardarlo en el estado (qa o qb) y escribirlo al final, despues de $.
+6. Tomar el primer simbolo t de y sin marcar, marcarlo y escribirlo al final. Volver al paso 5.
+
+Fase 3: cuando x no tiene simbolos sin marcar, borrar todo hasta $ inclusive y dejar el cabezal al inicio de la salida.
+
+# P2 Lenguaje no decidible
+L = {<M,x> : M, con entrada x, en algun momento escribe blank sobre un simbolo distinto de blank}
+
+Se prueba A_TM <=m L con f(<M,w>) = <M',w>.
+
+Construccion de M':
+- Toda escritura de blank que haga M se reemplaza por B', un blank falso que se lee igual que blank.
+- En lugar de q_acc: escribir Z, mover a R, mover a L, escribir blank sobre Z y aceptar.
+
+Correctitud:
+- Si M acepta w, M' escribe blank sobre Z, asi que <M',w> esta en L.
+- Si M no acepta w, M' nunca escribe blank, asi que <M',w> no esta en L.
+- f es computable porque solo modifica la descripcion de M.
+
+Si L fuera decidible, A_TM tambien lo seria, lo que es una contradiccion.
+
+# P3.1 Una cinta, O(n^2)
+En cada ronda se tacha con X un 1 y dos 0.
+
+Transiciones:
+q0: 0->R,q0z | X->R,q0 | 1->X,L,q1 | blank->acc
+q0z: 0,X->R,q0z | 1->X,L,q1 | blank->rej
+q1: 0,1,X->L,q1 | blank->R,q2
+q2: X,1->R,q2 | 0->X,R,q3 | blank->rej
+q3: X,1->R,q3 | 0->X,L,q4 | blank->rej
+q4: 0,1,X->L,q4 | blank->R,q0
+
+Complejidad: cada ronda toma O(n) y hay a lo mas n/3 rondas, asi que el total es O(n^2). El peor caso es 0^2k 1^k.
+
+# P3.2 Dos cintas, O(n)
+Con 1 cinta no se puede: en tiempo o(n log n) solo se deciden lenguajes regulares, y L no es regular.
+
+1. Recorrer la cinta 1 y escribir una Z en la cinta 2 por cada 0.
+2. Rebobinar ambas cintas.
+3. Recorrer la cinta 1 y, por cada 1, consumir dos Z de la cinta 2. Si se acaban las Z, rechazar.
+4. Al final de la cinta 1, aceptar si la cinta 2 lee blank. Si no, rechazar.
+
+Cada pasada es O(n), asi que el total es O(n).
+
+# P4 DOBLE-SAT es NP-completo
+Esta en NP: el certificado son dos asignaciones distintas, y se verifica en tiempo polinomial que ambas satisfacen Phi.
+
+Reduccion SAT <=p DOBLE-SAT:
+Phi' = Phi AND (y OR NOT y), con y una variable nueva. Se construye en O(|Phi|).
+
+- Si Phi se satisface con A, entonces A con y=0 y A con y=1 son dos asignaciones distintas que satisfacen Phi'.
+- Si Phi' se satisface, cualquier asignacion que la satisface, restringida a las variables x, satisface Phi.
+
+Como SAT es NP-completo (Cook-Levin), DOBLE-SAT es NP-completo.
