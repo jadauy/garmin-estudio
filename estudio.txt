@@ -1,66 +1,88 @@
-# Certamen 3 - P1 Funcion computable
-Entrada en la cinta: x#y. Las letras a y b se marcan como A y B.
+# P1 Función computable
+mT de 3 cintas (equivale a una de 1 cinta, así que basta para probar computabilidad). Entrada en cinta 1: x#y.
 
-Fase 1, comparar largos:
-1. Ir al extremo izquierdo y buscar el primer simbolo de x sin marcar.
-2. Si existe, marcarlo, pasar # y marcar el primer simbolo de y sin marcar. Si no queda ninguno en y, ir a SALIDA N. Si se marco, volver al paso 1.
-3. Si no queda ninguno en x, revisar y. Si queda alguno sin marcar en y, ir a SALIDA N. Si no, ir a la fase 2.
+1. Mover cabezal 1 hasta #. Borrar # y avanzar.
+2. Mientras cinta 1 != blank: copiar el símbolo a cinta 2, borrarlo en cinta 1, mover ambos a la derecha.
+(Ahora cinta 1 = x, cinta 2 = y.)
+3. Mover cabezales 1 y 2 al inicio de x e y.
+4. Loop: leer c1 (cinta 1) y c2 (cinta 2).
+ - Si c1 = blank y c2 = blank: ir al paso 5.
+ - Si solo uno es blank: borrar cinta 1, escribir N en ella y parar.
+ - Si no: escribir c1 en cinta 3, mover 3 a la der., escribir c2 en cinta 3, mover 3 a la der. Mover 1 y 2 a la der.
+5. Borrar cinta 1, copiar cinta 3 a cinta 1, volver al inicio y parar.
 
-SALIDA N: borrar toda la cinta, escribir N y detenerse.
+Siempre termina (cada iteración avanza en x e y, que son finitos) y deja x1y1...xnyn si |x|=|y|, o N si no. Luego f es computable.
 
-Fase 2, intercalar:
-4. Desmarcar todo y escribir $ al final de y.
-5. Tomar el primer simbolo s de x sin marcar, marcarlo, guardarlo en el estado (qa o qb) y escribirlo al final, despues de $.
-6. Tomar el primer simbolo t de y sin marcar, marcarlo y escribirlo al final. Volver al paso 5.
+# P2 No decidible
+L = { <M,x> : M det. 1 cinta, con entrada x, en algún momento escribe blank sobre una celda no blank }.
 
-Fase 3: cuando x no tiene simbolos sin marcar, borrar todo hasta $ inclusive y dejar el cabezal al inicio de la salida.
-
-# P2 Lenguaje no decidible
-L = {<M,x> : M, con entrada x, en algun momento escribe blank sobre un simbolo distinto de blank}
-
-Se prueba A_TM <=m L con f(<M,w>) = <M',w>.
-
-Construccion de M':
-- Toda escritura de blank que haga M se reemplaza por B', un blank falso que se lee igual que blank.
-- En lugar de q_acc: escribir Z, mover a R, mover a L, escribir blank sobre Z y aceptar.
+Reducción A_TM <=m L. Dado <M,w>, construir <M',w> donde M' con entrada w:
+1. Simula M sobre w, pero cada vez que M escribiría blank, M' escribe un símbolo nuevo B' (fuera del alfabeto de M). Al leer B', M' actúa como si leyera blank. Así la simulación nunca escribe blank sobre no-blank.
+2. Si M acepta: M' escribe un símbolo s en la celda actual, luego escribe blank sobre ella, y para.
+3. Si M rechaza: M' rechaza (sin escribir blank).
 
 Correctitud:
-- Si M acepta w, M' escribe blank sobre Z, asi que <M',w> esta en L.
-- Si M no acepta w, M' nunca escribe blank, asi que <M',w> no esta en L.
-- f es computable porque solo modifica la descripcion de M.
+- <M,w> en A_TM => M acepta => M' llega al paso 2 => <M',w> en L.
+- <M,w> no en A_TM => M rechaza o no para => M' nunca escribe blank sobre no-blank => <M',w> no en L.
+La transformación es computable (solo modifica la descripción de M).
 
-Si L fuera decidible, A_TM tambien lo seria, lo que es una contradiccion.
+Si L fuera decidible, A_TM sería decidible. Contradicción. Luego L no es decidible.
 
-# P3.1 Una cinta, O(n^2)
-En cada ronda se tacha con X un 1 y dos 0.
+# P3.1 Decidible, 1 cinta
+Idea: por cada 1 tachar dos 0. Tachar = escribir X.
 
-Transiciones:
-q0: 0->R,q0z | X->R,q0 | 1->X,L,q1 | blank->acc
-q0z: 0,X->R,q0z | 1->X,L,q1 | blank->rej
-q1: 0,1,X->L,q1 | blank->R,q2
-q2: X,1->R,q2 | 0->X,R,q3 | blank->rej
-q3: X,1->R,q3 | 0->X,L,q4 | blank->rej
-q4: 0,1,X->L,q4 | blank->R,q0
+Estados (formato: lee -> escribe, mov, estado):
+q0 (buscar un 1):
+ 0 -> 0,R,q0 ; X -> X,R,q0
+ 1 -> X,L,q1
+ blank -> blank,L,q5
+q1 (volver al inicio):
+ 0,1,X -> igual,L,q1
+ blank -> blank,R,q2
+q2 (buscar 1er 0):
+ 1,X -> igual,R,q2
+ 0 -> X,R,q3
+ blank -> rechazar
+q3 (buscar 2do 0):
+ 1,X -> igual,R,q3
+ 0 -> X,L,q4
+ blank -> rechazar
+q4 (volver al inicio):
+ 0,1,X -> igual,L,q4
+ blank -> blank,R,q0
+q5 (ya no hay 1s, revisar que no queden 0s, de der. a izq.):
+ X -> X,L,q5
+ 0 -> rechazar
+ blank -> aceptar
 
-Complejidad: cada ronda toma O(n) y hay a lo mas n/3 rondas, asi que el total es O(n^2). El peor caso es 0^2k 1^k.
+Inicio: q0 con cabezal en el primer símbolo. Entrada vacía: q0 lee blank, q5 lee blank, acepta (0 = 2*0, correcto).
 
-# P3.2 Dos cintas, O(n)
-Con 1 cinta no se puede: en tiempo o(n log n) solo se deciden lenguajes regulares, y L no es regular.
+Complejidad: cada iteración hace O(1) barridos de O(n). Hay a lo más n/3 iteraciones (una por cada 1) más un barrido final. Total O(n^2).
 
-1. Recorrer la cinta 1 y escribir una Z en la cinta 2 por cada 0.
-2. Rebobinar ambas cintas.
-3. Recorrer la cinta 1 y, por cada 1, consumir dos Z de la cinta 2. Si se acaban las Z, rechazar.
-4. Al final de la cinta 1, aceptar si la cinta 2 lee blank. Si no, rechazar.
+# P3.2 O(n), multicinta
+Se necesitan 2 cintas. Con 1 cinta no se puede: todo lenguaje decidible en o(n log n) con 1 cinta es regular, y L no es regular (pumping con 0^(2p)1^p). Entonces 1 cinta no basta para O(n), y con 2 cintas sí.
 
-Cada pasada es O(n), asi que el total es O(n).
+mT de 2 cintas. Cinta 2 funciona como contador: la posición del cabezal 2 respecto a $ vale 2*(#1) - (#0).
+1. Escribir $ en cinta 2 (cabezal 2 queda sobre $).
+2. Recorrer cinta 1 de izq. a der.:
+ - Si lee 1: mover cabezal 2 dos veces a la der.
+ - Si lee 0: mover cabezal 2 una vez a la izq.
+ - Mover cabezal 1 a la der.
+3. Cuando cinta 1 lee blank: si cinta 2 lee $, aceptar; si no, rechazar.
 
-# P4 DOBLE-SAT es NP-completo
-Esta en NP: el certificado son dos asignaciones distintas, y se verifica en tiempo polinomial que ambas satisfacen Phi.
+Como la cinta es bi-infinita, el contador puede ser negativo sin problema. Hay un solo $, así que la cinta 2 lee $ si y solo si #0 = 2*#1.
+Complejidad: n pasos de O(1) cada uno, total O(n).
 
-Reduccion SAT <=p DOBLE-SAT:
-Phi' = Phi AND (y OR NOT y), con y una variable nueva. Se construye en O(|Phi|).
+# P4 DOBLE-SAT NP-completo
+1) DOBLE-SAT en NP:
+El certificado son dos asignaciones A1 y A2. El verificador revisa que A1 != A2 y que ambas satisfacen Phi, evaluando cada cláusula. Eso toma tiempo O(|Phi|), polinomial.
 
-- Si Phi se satisface con A, entonces A con y=0 y A con y=1 son dos asignaciones distintas que satisfacen Phi'.
-- Si Phi' se satisface, cualquier asignacion que la satisface, restringida a las variables x, satisface Phi.
+2) Reducción SAT <=p DOBLE-SAT:
+f(<Phi>) = <Phi'>, con Phi' = Phi AND (y OR NOT y), donde y es una variable nueva.
+Phi' sigue en FNC y f se calcula en tiempo polinomial (agrega una cláusula).
 
-Como SAT es NP-completo (Cook-Levin), DOBLE-SAT es NP-completo.
+Correctitud:
+- Phi en SAT: si A satisface Phi, entonces A + (y=0) y A + (y=1) son dos asignaciones distintas que satisfacen Phi'. Luego Phi' en DOBLE-SAT.
+- Phi' en DOBLE-SAT: tomamos cualquier asignación que satisface Phi' y la restringimos a las variables de Phi. Esa restricción satisface Phi, porque Phi es parte de la conjunción. Luego Phi en SAT.
+
+Como SAT es NP-completo (Cook-Levin) y SAT <=p DOBLE-SAT, DOBLE-SAT es NP-hard. Junto con 1), DOBLE-SAT es NP-completo.
