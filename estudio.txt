@@ -1,0 +1,9 @@
+# Funciona
+Si lees esto en el reloj, la app ya descarga bien el archivo.
+
+# Botones
+DOWN: pantalla siguiente.
+UP: pantalla anterior.
+START: recargar.
+Mantener UP: cambiar tamano de letra.
+BACK: salir.
